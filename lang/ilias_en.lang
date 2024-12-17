@@ -1,0 +1,16 @@
+<!--
+University of Giessen Mindmap Editor-Block Plugin for ILIAS
+
+@author Martin Gorgas <Martin.Gorgas@hrz.uni-giessen.de>
+-->
+cmd_insert#:#Insert Mindmap
+<!-- -->
+EDIT::SETTINGS::TITLE#:#Edit settings
+EDIT::SETTINGS::WIDTH#:#Window width
+EDIT::SETTINGS::HEIGHT#:#Window height
+<!-- -->
+TAB::EDIT::OBJECT#:#Mindmap selection
+TAB::EDIT::SETTINGS#:#Window size
+<!-- -->
+NOPE#:#There is no Mindmap with reference ID %s.
+MEDIA#:#Mindmap
