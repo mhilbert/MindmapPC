@@ -140,9 +140,11 @@ class ilMindmapPCPluginGUI extends ilPageComponentPluginGUI {
 
 		// Fetch editing form and add to main-template
 		$prop = $this->getProperties();
-		$form = $this->initEditObjectForm($prop['xmmp_id']);
-		if (!$form->handleCommand()) {
-			$tpl->setContent($form->getHTML());
+		if (array_key_exists('xmmp_id', $prop)) {
+			$form = $this->initEditObjectForm($prop['xmmp_id']);
+			if (!$form->handleCommand()) {
+				$tpl->setContent($form->getHTML());
+			}
 		}
 	}
 
