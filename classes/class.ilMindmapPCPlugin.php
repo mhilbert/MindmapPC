@@ -20,7 +20,7 @@ class ilMindmapPCPlugin extends ilPageComponentPlugin {
    *
    * @return <String> Name of plugin, matching its directory-name
    */
-	function getPluginName() {
+	function getPluginName(): string {
 		return 'MindmapPC';
 	}
 
@@ -34,7 +34,7 @@ class ilMindmapPCPlugin extends ilPageComponentPlugin {
 	 *
 	 * @return <Boolean> True if PC is allowed for given type
 	 */
-	function isValidParentType($parentType) {
+	function isValidParentType(string $parentType): bool {
 		return true;
 	}
 }

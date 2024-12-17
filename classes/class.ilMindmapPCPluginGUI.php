@@ -18,51 +18,51 @@ require_once('Services/Repository/classes/class.ilRepositorySelectorExplorerGUI.
  */
 class ilMindmapPCPluginGUI extends ilPageComponentPluginGUI {
 	// List of visible types that can contain mindmap object(s)
-  const VISIBILE_TYPES  = array('root', 'cat', 'grp', 'fold', 'crs', 'xmmp');
-  // Selectable types which are mindmap objects
-  const CLICKABLE_TYPES = array('xmmp');
+	const VISIBILE_TYPES  = array('root', 'cat', 'grp', 'fold', 'crs', 'xmmp');
+	// Selectable types which are mindmap objects
+	const CLICKABLE_TYPES = array('xmmp');
 
 
 	/**
 	 * Function: getElementHTML($mode, $properties, $pluginVersion)
 	 *  Used to display/render the actual block element.
-   *
-   * @param $mode <String> Display mode (eg. edit or presentation)
-   * @param $properties <Array> List of configured properties
-   * @param $pluginVersion <String> Version of plugin
-   *
-   * @return <String> HTML code to display
+	 *
+	 * @param $mode <String> Display mode (eg. edit or presentation)
+	 * @param $properties <Array> List of configured properties
+	 * @param $pluginVersion <String> Version of plugin
+	 *
+	 * @return <String> HTML code to display
 	 */
-	public function getElementHTML($mode, array $properties, $pluginVersion) {
-    global $ilUser;
+	public function getElementHTML(string $mode, array $properties, string $pluginVersion): string {
+		global $ilUser;
 
-    // Fetch properties
-    $refId  = $properties['mindmap_id'];
-    $width  = intval($properties['width']);
-    $height = intval($properties['height']);
+		// Fetch properties
+		$refId  = $properties['mindmap_id'];
+		$width = isset($properties['width']) ? intval($properties['width']) : 320;
+		$height = isset($properties['height']) ? intval($properties['height']) : 240;
 
-    // Fetch object with given ref-id
-    $obj    = ilObjectFactory::getInstanceByRefId($refId, false);
+		// Fetch object with given ref-id
+		$obj    = ilObjectFactory::getInstanceByRefId($refId, false);
 
-    // Object found, fill template
-    if ($obj && $obj->getType() === 'xmmp') {
-    // Only show the name in no-media mode
-    if ($ilUser->getPref('ilPageEditor_MediaMode') === 'disable')
-        return "<div style=\"text-align: center;\">{$this->plugin->txt('MEDIA')}: {$obj->getTitle()}</div>";
+		// Object found, fill template
+		if ($obj && $obj->getType() === 'xmmp') {
+			// Only show the name in no-media mode
+			if ($ilUser->getPref('ilPageEditor_MediaMode') === 'disable') {
+				return "<div style=\"text-align: center;\">{$this->plugin->txt('MEDIA')}: {$obj->getTitle()}</div>";
+			}
 
-    // Load template
-    $tpl = $this->plugin->getTemplate('tpl.content.html', false, false);
-    // Add content   
-    $tpl->setVariable("ECHO", $obj->showContentPC($refId, $height, $width));
+			// Load template
+			$tpl = $this->plugin->getTemplate('tpl.content.html', false, false);
+			// Add content   
+			$tpl->setVariable("ECHO", $obj->showContentPC($refId, $height, $width));
 
-    return $tpl->get();
-    
-    }
-    // If object not found, show information
-    else {
-      $nope = sprintf($this->plugin->txt('NOPE'), $refId);
-      return "<div style=\"text-align: center;\">{$nope}</div>";
-    }
+			return $tpl->get();
+		}
+		// If object not found, show information
+		else {
+			$nope = sprintf($this->plugin->txt('NOPE'), $refId);
+			return "<div style=\"text-align: center;\">{$nope}</div>";
+		}
 	}
     
     
@@ -72,10 +72,10 @@ class ilMindmapPCPluginGUI extends ilPageComponentPluginGUI {
 	 *  displayed using ilCtrl (and routed through ilUIPluginRouterGUI as BaseClass).
 	 *  It renders the ILIAS standard template and leaves the rest (filling it) to others.
 	 */
-	public function executeCommand() {
+	public function executeCommand(): void {
 		global $ilCtrl;
 
-    // Just perform the command
+	// Just perform the command
 		$this->performCommand($ilCtrl->getCmd('edit'));
 	}
 
@@ -113,42 +113,44 @@ class ilMindmapPCPluginGUI extends ilPageComponentPluginGUI {
 	/**
 	 * Function: insert()
 	 *  This method gets called when rendering this GUI class with command 'insert',
-   *  eg. when inserting a new block-element.
+	 *  eg. when inserting a new block-element.
 	 */
-  public function insert() {
+	public function insert(): void {
 		global $tpl;
 
 		// Fetch editing form and add to main-template
 		$form = $this->initCreateForm();
-		if (!$form->handleCommand())
+		if (!$form->handleCommand()) {
 			$tpl->setContent($form->getHTML());
+		}
 	}
 
 
 	/**
 	 * Function: edit() / editObject()
 	 *  This method gets called when rendering this GUI class with command 'edit' or 'editObject',
-   *  eg. when editing an existing block-element mindmap object. (Tab: editObject (default))
+	 *  eg. when editing an existing block-element mindmap object. (Tab: editObject (default))
 	 */
-	public function edit() { $this->editObject(); }
-	public function editObject() {
+	public function edit(): void { $this->editObject(); }
+	public function editObject(): void {
 		global $tpl;
 
 		// Add tabs and activate editing tab
 		$this->setTabs('editObject');
 
 		// Fetch editing form and add to main-template
-        $prop = $this->getProperties();
+		$prop = $this->getProperties();
 		$form = $this->initEditObjectForm($prop['xmmp_id']);
-		if (!$form->handleCommand())
+		if (!$form->handleCommand()) {
 			$tpl->setContent($form->getHTML());
+		}
 	}
 
 
 	/**
 	 * Function: editSettings()
-   *  This method gets called when rendering this GUI class with command 'editSettings',
-   *  eg. when editing an existing block-element settings. (Tab: editSettings)
+	 *  This method gets called when rendering this GUI class with command 'editSettings',
+	 *  eg. when editing an existing block-element settings. (Tab: editSettings)
 	 */
 	public function editSettings() {
 		global $tpl;
@@ -157,63 +159,66 @@ class ilMindmapPCPluginGUI extends ilPageComponentPluginGUI {
 		$this->setTabs('editSettings');
 
 		// Fetch editing form and add to main-template
-        $prop = $this->getProperties();
-		$form = $this->initEditSettingsForm($prop['width'], $prop['height']);
+		$prop = $this->getProperties();
+		$width = isset($prop['width']) ? $prop['width'] : 320;
+		$height = isset($prop['height']) ? $prop['height'] : 240;
+
+		$form = $this->initEditSettingsForm($width, $height);
 		$tpl->setContent($form->getHTML());
 	}
 
 
 	/**
 	 * Function: create()
-   *  This method gets called when rendering the GUI class with command 'create',
-   *  eg. when processing the 'insert' form to actually create the new block-element.
+	 *  This method gets called when rendering the GUI class with command 'create',
+	 *  eg. when processing the 'insert' form to actually create the new block-element.
 	 */
-  public function create() {
-    global $tpl, $lng;
+	public function create(): void {
+		global $tpl, $lng;
 
-    // Validate and create element
-    $mindmapId = $_REQUEST['mindmap_id'];
-    if (isset($mindmapId)) {
-      // Build properties from form values and default
-      $prop = $this->getProperties();
-      $prop['mindmap_id'] = $mindmapId;
+		// Validate and create element
+		$mindmapId = $_REQUEST['mindmap_id'];
+		if (isset($mindmapId)) {
+			// Build properties from form values and default
+			$prop = $this->getProperties();
+			$prop['mindmap_id'] = $mindmapId;
 
-      // Create new element from given properties
-      if ($this->createElement($prop)) {
-        ilUtil::sendSuccess($lng->txt('msg_obj_modified'), true);
-        $this->returnToParent();
-      }
-    }
+			// Create new element from given properties
+			if ($this->createElement($prop)) {
+				$tpl->setOnScreenMessage('success',$lng->txt('msg_obj_modified'), true);
+				$this->returnToParent();
+			}
+		}
 
-    // Render form if not returned to parent
-    $form = $this->initCreateForm($mindmapId);
-    $tpl->setContent($form->getHtml());
-  }
+		// Render form if not returned to parent
+		$form = $this->initCreateForm($mindmapId);
+		$tpl->setContent($form->getHtml());
+	}
 
 
 	/**
 	 * Function: updateObject()
-   *  This method gets called when rendering the GUI class with command 'updateObject',
-   *  eg. when processing the 'editObject' form to update the current block-element.
+	 *  This method gets called when rendering the GUI class with command 'updateObject',
+	 *  eg. when processing the 'editObject' form to update the current block-element.
 	 */
-  public function updateObject() {
+	public function updateObject() {
 		global $tpl, $lng;
 
-      // Validate and create element
-      $mindmapId = $_REQUEST['mindmap_id'];
-        if (isset($mindmapId)) {
-      // Build properties from form values and default
-      $prop = $this->getProperties();
-      $prop['mindmap_id'] = $mindmapId;
+		// Validate and create element
+		$mindmapId = $_REQUEST['mindmap_id'];
+		if (isset($mindmapId)) {
+			// Build properties from form values and default
+			$prop = $this->getProperties();
+			$prop['mindmap_id'] = $mindmapId;
 
-      // Update existing block-element with given properties
-      if ($this->updateElement($prop)) {
-			  ilUtil::sendSuccess($lng->txt('msg_obj_modified'), true);
-			  $this->returnToParent();
-      }
+			// Update existing block-element with given properties
+			if ($this->updateElement($prop)) {
+				$tpl->setOnScreenMessage('success', $lng->txt('msg_obj_modified'), true);
+				$this->returnToParent();
+			}
 		}
 
-    // Render form if not returned to parent
+		// Render form if not returned to parent
 		$form = $this->initEditObjectForm($mindmapId);
 		$tpl->setContent($form->getHtml());
 	}
@@ -221,36 +226,36 @@ class ilMindmapPCPluginGUI extends ilPageComponentPluginGUI {
 
 	/**
 	 * Function: updateSettings()
-   *  This method gets called when rendering the GUI class with command 'updateSettings',
-   *  eg. when processing the 'editSettings' form to update the current block-element.
+	 *  This method gets called when rendering the GUI class with command 'updateSettings',
+	 *  eg. when processing the 'editSettings' form to update the current block-element.
 	 */
 	public function updateSettings() {
 		global $tpl, $lng;
 
 		// Fetch editing form and validate and fill form from $_POST values and add to it main-template
 		$form = $this->initEditSettingsForm();
-    if ($form->checkInput()) {
-      // Build properties from form values and default
-      $prop = $this->getProperties();
-      $prop['width']  = $form->getInput('width');
-      $prop['height'] = $form->getInput('height');
+		if ($form->checkInput()) {
+			// Build properties from form values and default
+			$prop = $this->getProperties();
+			$prop['width']  = $form->getInput('width');
+			$prop['height'] = $form->getInput('height');
 
-      // Update existing block-element with given properties
-      if ($this->updateElement($prop)) {
-        ilUtil::sendSuccess($lng->txt('msg_obj_modified'), true);
-        $this->returnToParent();
-      }
-    }
+			// Update existing block-element with given properties
+			if ($this->updateElement($prop)) {
+				$tpl->setOnScreenMessage('success', $lng->txt('msg_obj_modified'), true);
+				$this->returnToParent();
+			}
+		}
 
-    // Render form if not returned to parent
-    $form->setValuesByPost();
+		// Render form if not returned to parent
+		$form->setValuesByPost();
 		$tpl->setContent($form->getHtml());
 	}
 
 
 	/**
 	 * Function: cancel()
-   *  This method gets called when rendering this GUI class with command 'cancel'.
+	 *  This method gets called when rendering this GUI class with command 'cancel'.
 	 */
 	public function cancel() {
 		$this->returnToParent();
@@ -260,7 +265,7 @@ class ilMindmapPCPluginGUI extends ilPageComponentPluginGUI {
 	/**
 	 * Function: initCreateForm()
 	 *  Creates and returns the property form object for creating
-   *  a new mindmap block-element.
+	 *  a new mindmap block-element.
 	 *
 	 * @return <ilRepositorySelectorExplorerGUI> Form for configuring new block-element mindmap object
 	 */
@@ -278,9 +283,9 @@ class ilMindmapPCPluginGUI extends ilPageComponentPluginGUI {
 	/**
 	 * Function: initEditObjectForm($parentId)
 	 *  Creates and returns the property form object for editing an
-   *  existing block-element mindmap object.
-   *
-   * @param $parentId <Number> Current mindmap object to pre-select/highlight.
+	 *  existing block-element mindmap object.
+	 *
+	 * @param $parentId <Number> Current mindmap object to pre-select/highlight.
 	 *
 	 * @return <ilRepositorySelectorExplorerGUI> Form for configuring existing block-element mindmap object
 	 */
@@ -304,10 +309,10 @@ class ilMindmapPCPluginGUI extends ilPageComponentPluginGUI {
 	/**
 	 * Function: initEditSettingsForm($width, $height)
 	 *  Creates and returns the property form object for editing an
-   *  existing block-element settings such as display width and height.
-   *
-   * @param $width <Number> Desired display-width of block-element video
-   * @param $height <Number> Desired display-height of block-element video
+	 *  existing block-element settings such as display width and height.
+	 *
+	 * @param $width <Number> Desired display-width of block-element video
+	 * @param $height <Number> Desired display-height of block-element video
 	 *
 	 * @return <ilPropertyFormGUI> Form for configuring existing block-element width and height
 	 */
@@ -320,17 +325,19 @@ class ilMindmapPCPluginGUI extends ilPageComponentPluginGUI {
 		$form->setFormAction($ilCtrl->getFormAction($this, 'updateSettings'));
 		$form->addCommandButton('updateSettings', $lng->txt('save'));
 
-    // Add input elements for width & height
+		// Add input elements for width & height
 		$widthInput = new ilNumberInputGUI($this->plugin->txt('EDIT::SETTINGS::WIDTH'), 'width');
 		$form->addItem($widthInput);
 		$heightInput = new ilNumberInputGUI($this->plugin->txt('EDIT::SETTINGS::HEIGHT'), 'height');
 		$form->addItem($heightInput);
 
-    // Initialize form inputs if values are given
-    if ($width)
-      $widthInput->setValue($width);
-    if ($height)
-      $heightInput->setValue($height);
+		// Initialize form inputs if values are given
+		if ($width) {
+			$widthInput->setValue($width);
+		}
+		if ($height) {
+			$heightInput->setValue($height);
+		}
 
 		// Return form
 		return $form;
