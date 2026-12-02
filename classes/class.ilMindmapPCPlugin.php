@@ -4,7 +4,7 @@
  *
  * @author Martin Gorgas <Martin.Gorgas@hrz.uni-giessen.de>
  **/
-require_once('Services/COPage/classes/class.ilPageComponentPlugin.php');
+require_once(ILIAS_ABSOLUTE_PATH . '/components/ILIAS/COPage/classes/class.ilPageComponentPlugin.php');
 
 
 /**

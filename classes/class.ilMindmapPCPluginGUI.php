@@ -4,9 +4,9 @@
  *
  * @author Martin Gorgas <Martin.Gorgas@hrz.uni-giessen.de>
  **/
-require_once('Services/Form/classes/class.ilPropertyFormGUI.php');
-require_once('Services/COPage/classes/class.ilPageComponentPluginGUI.php');
-require_once('Services/Repository/classes/class.ilRepositorySelectorExplorerGUI.php');
+require_once(ILIAS_ABSOLUTE_PATH . '/components/ILIAS/Form/classes/class.ilPropertyFormGUI.php');
+require_once(ILIAS_ABSOLUTE_PATH . '/components/ILIAS/COPage/classes/class.ilPageComponentPluginGUI.php');
+require_once(ILIAS_ABSOLUTE_PATH . '/components/ILIAS/Repository/classes/class.ilRepositorySelectorExplorerGUI.php');
 
 
 /**
@@ -54,7 +54,8 @@ class ilMindmapPCPluginGUI extends ilPageComponentPluginGUI {
 			// Load template
 			$tpl = $this->plugin->getTemplate('tpl.content.html', false, false);
 			// Add content   
-			$tpl->setVariable("ECHO", $obj->showContentPC($refId, $height, $width));
+			$objGui = new ilObjMindmapGUI($refId);
+			$tpl->setVariable("ECHO", $objGui->showContentPC());
 
 			return $tpl->get();
 		}
